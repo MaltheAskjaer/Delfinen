@@ -16,7 +16,6 @@ public class UserInterface {
     Controller controller = new Controller();
 
     public void start() {
-        // Læs de gemte medlemmer én gang, før hovedmenuen vises.
         try {
             controller.load();
         } catch (FileNotFoundException e){
@@ -39,6 +38,7 @@ public class UserInterface {
                 case 2 -> treasurerStart();
                 case 3 -> trainerStart();
                 case 4 -> {
+                    // Hvis indlæsningen sprang data over, ville en ny gemning overskrive de oprindelige filer.
                     if(controller.getSkippedLineCount() > 0){
                         System.out.println("Programmet lukker uden at gemme, fordi nogle medlemslinjer ikke kunne indlæses.");
                         return;
@@ -273,7 +273,7 @@ public class UserInterface {
                             swimmer.getBestTrainingResult(stroke);
 
                     if (result != null) {
-                        System.out.println("Svømmer: " + swimmer.getName());
+                        System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
                         System.out.println("Medlemsnummer: " + swimmer.getMemberId());
                         System.out.println("Disciplin: " + stroke);
                         System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
@@ -303,7 +303,7 @@ public class UserInterface {
                 for (SwimMeetResult result : swimmer.getSwimMeetResults()) {
                     SwimMeet swimMeet = result.getSwimMeet();
 
-                    System.out.println("Svømmer: " + swimmer.getName());
+                    System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
                     System.out.println("Medlemsnummer: " + swimmer.getMemberId());
                     System.out.println("Stævne: " + swimMeet.getName());
                     System.out.println("Dato: " + swimMeet.getDate().format(formatter));

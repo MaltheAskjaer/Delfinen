@@ -17,7 +17,7 @@ public class Controller {
         this.president = new ClubPresident();
         this.treasurer = new ClubTreasurer();
         this.trainer = new Trainer();
-        this.fileHandler = new FileHandler("members.txt", "strokes.txt");
+        this.fileHandler = new FileHandler("members.txt", "strokes.txt", "swimMeetResults.txt");
     }
 
     public int getPresidentPin(){
@@ -103,7 +103,7 @@ public class Controller {
         fileHandler.save(getMembers());
     }
 
-    // Lægger medlemmerne fra filen ind i den liste, som menuen bruger.
+    // Ved opstart lægger vi de indlæste medlemmer i klubbens liste, så de kan findes i menuen.
     public void load() throws FileNotFoundException {
     ArrayList<Member> loadedMembers = fileHandler.load();
 

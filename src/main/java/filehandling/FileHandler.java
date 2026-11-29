@@ -1,8 +1,6 @@
 package filehandling;
 
-import domain.CompetitiveSwimmer;
-import domain.Member;
-import domain.Stroke;
+import domain.*;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -11,19 +9,23 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Scanner;
-import domain.TrainingResult;
 
+// Gemmer klubbens data i tre tekstfiler og læser dem igen ved næste start.
+// Medlemsnummeret forbinder hvert medlem med de rigtige discipliner og stævneresultater.
 public class FileHandler {
     private static final String MEMBER_HEADER = "id;firstName;lastName;birthday;memberType;paid;paidDate";
     private static final String STROKE_HEADER = "memberId;stroke;timeInSeconds;date";
+    private static final String MEET_RESULT_HEADER = "memberId;swimMeetName;date;stroke;placement;timeInSeconds";
     private int skippedLineCount;
     private final String memberFile;
     private final String strokeFile;
+    private final String meetFile;
 
     // Programmet og testene kan give hver deres filnavne.
-    public FileHandler(String memberFile, String strokeFile) {
+    public FileHandler(String memberFile, String strokeFile, String meetFile) {
         this.memberFile = memberFile;
         this.strokeFile = strokeFile;
+        this.meetFile = meetFile;
     }
 
     public int getSkippedLineCount() {
@@ -31,13 +33,16 @@ public class FileHandler {
     }
 
 
-    // Skriver én række pr. medlem og én række pr. disciplin i hver sin fil.
+    // Ved afslutning af programmet skrives hele medlemslisten og de tilhørende resultater til filerne.
     public void save(ArrayList<Member> memberList) throws FileNotFoundException {
         PrintStream members = new PrintStream(new File(memberFile));
         members.println(MEMBER_HEADER);
 
         PrintStream strokes = new PrintStream(new File(strokeFile));
         strokes.println(STROKE_HEADER);
+
+        PrintStream swimMeet = new PrintStream(new File(meetFile));
+        swimMeet.println(MEET_RESULT_HEADER);
 
         for (Member member : memberList) {
             String paidDate = "";
@@ -48,7 +53,7 @@ public class FileHandler {
                     + member.getLastName() + ";" + member.getBirthday() + ";"
                     + member.getMemberType() + ";" + member.hasPaid() + ";" + paidDate);
 
-            // Medlemsnummeret knytter disciplinen til medlemmet i den anden fil.
+            // Hver disciplin får en række. Har svømmeren endnu ingen træningstid, er tid og dato tomme.
             for (Stroke stroke : member.getStrokes()) {
                 TrainingResult result = member.getBestTrainingResult(stroke);
                 String line = member.getMemberId() + ";" + stroke.name();
@@ -59,26 +64,37 @@ public class FileHandler {
                     strokes.println(line + ";;");
                 }
             }
+
+            // Hvert stævneresultat får sin egen række, også når flere resultater er i samme disciplin.
+            for(SwimMeetResult result : member.getSwimMeetResults()){
+                SwimMeet meet = result.getSwimMeet();
+                String line = member.getMemberId() + ";" + meet.getName() + ";"
+                        + meet.getDate() + ";" + result.getStroke().name() + ";"
+                        + result.getPlacement() + ";" + result.getTimeInSeconds();
+
+                swimMeet.println(line);
+            }
         }
 
 
         members.close();
         strokes.close();
+        swimMeet.close();
     }
 
-    // Genskaber medlemmerne fra filerne og tæller medlemsrækker, der springes over.
+    // Læser ét medlem ad gangen og henter svømmerens resultater fra de to andre filer.
     public ArrayList<Member> load() throws FileNotFoundException {
         skippedLineCount = 0;
         ArrayList<Member> memberList = new ArrayList<>();
         Scanner fileScanner = new Scanner(new File(memberFile));
 
-        // Første linje er overskriften.
+        // Første linje er overskriften - som springes over.
         if (fileScanner.hasNextLine()) {
             fileScanner.nextLine();
         }
         while (fileScanner.hasNextLine()) {
             String line = fileScanner.nextLine();
-            // -1 bevarer tomme felter sidst på linjen til kontrollen af antal felter.
+            // -1 gør, at en tom betalingsdato stadig tæller som det sidste felt.
             String[] parts = line.split(";", -1);
             if (parts.length != 7) {
                 skippedLineCount++;
@@ -111,6 +127,7 @@ public class FileHandler {
                         swimmer.addTrainingResult(result);
                     }
 
+                    loadMeetResults(swimmer);
                     memberList.add(swimmer);
 
                 } else if (memberType.equals("PASSIVE") || memberType.equals("RECREATIONAL")) {
@@ -134,7 +151,7 @@ public class FileHandler {
         return memberList;
     }
 
-    // Finder disciplinlinjerne for det medlemsnummer, vi er ved at indlæse.
+    // Returnerer svømmerens discipliner og lægger de gemte træningstider i results.
     private ArrayList<Stroke> loadStrokes(int memberId, ArrayList<TrainingResult> results) throws FileNotFoundException {
         ArrayList<Stroke> strokes = new ArrayList<>();
         File file = new File(strokeFile);
@@ -177,5 +194,51 @@ public class FileHandler {
 
         fileScanner.close();
         return strokes;
+    }
+
+    // Lægger stævneresultaterne direkte på den svømmer, som load() lige har oprettet.
+    private void loadMeetResults(CompetitiveSwimmer swimmer) throws FileNotFoundException{
+        File file = new File(meetFile);
+        if(!file.exists()){
+            return;
+        }
+
+        try (Scanner scanner = new Scanner(file)){
+            if(scanner.hasNextLine()){
+                scanner.nextLine();
+            }
+
+            while(scanner.hasNextLine()){
+                String line = scanner.nextLine();
+                String[] parts = line.split(";", -1);
+
+                if(!parts[0].equals(String.valueOf(swimmer.getMemberId()))){
+                    continue;
+                }
+
+                if(parts.length != 6){
+                    skippedLineCount++;
+                    continue;
+                }
+
+                try {
+                    String name = parts[1];
+                    LocalDate date = LocalDate.parse(parts[2]);
+                    Stroke stroke = Stroke.valueOf(parts[3]);
+                    int placement = Integer.parseInt(parts[4]);
+                    long seconds = Long.parseLong(parts[5]);
+
+                    SwimMeet meet = new SwimMeet(name, date);
+                    SwimMeetResult result = new SwimMeetResult(meet, stroke, placement, seconds);
+                    swimmer.addSwimMeetResult(result);
+                } catch (IllegalArgumentException e){
+                    skippedLineCount++;
+                } catch (DateTimeParseException e){
+                    skippedLineCount++;
+                }
+            }
+        }
+
+
     }
 }

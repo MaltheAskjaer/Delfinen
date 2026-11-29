@@ -1,8 +1,6 @@
 package filehandling;
 
-import domain.CompetitiveSwimmer;
-import domain.Member;
-import domain.Stroke;
+import domain.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,18 +15,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class FileHandlerTest {
     private static final String TEST_MEMBER_FILE = "test-members.txt";
     private static final String TEST_STROKE_FILE = "test-strokes.txt";
+    private static final String TEST_MEET_FILE = "test-meet.txt";
 
     // Sletter kun testenes egne filer, så næste test starter med tomme data.
     @AfterEach
     void deleteTestFiles() {
         new File(TEST_MEMBER_FILE).delete();
         new File(TEST_STROKE_FILE).delete();
+        new File(TEST_MEET_FILE).delete();
     }
 
     @Test
     void savedEmptyListCanBeLoadedAgain() throws FileNotFoundException {
         // Arrange
-        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE);
+        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE, TEST_MEET_FILE);
         ArrayList<Member> members = new ArrayList<>();
 
         // Act
@@ -42,7 +42,7 @@ class FileHandlerTest {
     @Test
     void savedMemberCanBeLoadedAgain() throws FileNotFoundException {
         // Arrange
-        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE);
+        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE, TEST_MEET_FILE);
         LocalDate birthday = LocalDate.of(2000, 5, 12);
         Member member = new Member("Søren", "Lund", birthday, true);
         LocalDate paymentDate = LocalDate.of(2026, 11, 20);
@@ -69,7 +69,7 @@ class FileHandlerTest {
     @Test
     void missingMemberFileThrowsException() {
         // Arrange
-        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE);
+        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE, TEST_MEET_FILE);
         new File(TEST_MEMBER_FILE).delete();
 
         // Act & Assert
@@ -79,7 +79,7 @@ class FileHandlerTest {
     @Test
     void invalidMemberLinesAreSkipped() throws FileNotFoundException {
         // Arrange
-        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE);
+        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE, TEST_MEET_FILE);
         PrintStream file = new PrintStream(new File(TEST_MEMBER_FILE));
         file.println("id;firstName;lastName;birthday;memberType;paid;paidDate");
         file.println("abc;Anna;Lund;2000-05-12;PASSIVE;false;");
@@ -96,11 +96,11 @@ class FileHandlerTest {
         assertEquals(2, fileHandler.getSkippedLineCount());
     }
 
-    // Tjekker, at medlemsnummeret forbinder svømmeren med begge discipliner efter indlæsning.
+    // Efter indlæsning skal Anna stadig have samme medlemsnummer, begge discipliner og sin tid fra Valby Open.
     @Test
     void savedCompetitiveSwimmerKeepsIdAndStrokes() throws FileNotFoundException {
         // Arrange
-        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE);
+        FileHandler fileHandler = new FileHandler(TEST_MEMBER_FILE, TEST_STROKE_FILE, TEST_MEET_FILE);
 
         ArrayList<Stroke> strokes = new ArrayList<>();
         strokes.add(Stroke.FRONTCRAWL);
@@ -108,6 +108,8 @@ class FileHandlerTest {
 
         CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
                 "Anna", "Lund", LocalDate.of(2000, 5, 12), true, strokes);
+        SwimMeet meet = new SwimMeet("Valby Open", LocalDate.of(2025, 3, 1));
+        swimmer.addSwimMeetResult(new SwimMeetResult(meet, Stroke.FRONTCRAWL, 2, 42));
 
         ArrayList<Member> members = new ArrayList<>();
         members.add(swimmer);
@@ -123,5 +125,7 @@ class FileHandlerTest {
         assertEquals(swimmer.getMemberId(), loadedSwimmer.getMemberId());
         assertEquals("COMPETITIVE", loadedSwimmer.getMemberType());
         assertEquals(strokes, loadedSwimmer.getStrokes());
+        assertEquals(1, loadedSwimmer.getSwimMeetResults().size());
+        assertEquals(42, loadedSwimmer.getSwimMeetResults().get(0).getTimeInSeconds());
     }
 }

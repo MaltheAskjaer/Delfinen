@@ -122,6 +122,7 @@ public class CompetitiveSwimmer extends Member {
         swimMeetResults.add(result);
     }
 
+    @Override
     public ArrayList<SwimMeetResult> getSwimMeetResults() {
         return swimMeetResults;
     }

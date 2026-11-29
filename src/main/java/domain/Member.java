@@ -16,7 +16,7 @@ public class Member {
     private boolean active;
     private MembershipFee membershipfee;
 
-    //Formanden opretter et nyt medlem.
+    // Et nyt medlem får det næste ledige medlemsnummer.
     public Member(String firstName, String lastName, LocalDate birthday, boolean active) {
         setFirstName(firstName);
         setLastName(lastName);
@@ -27,7 +27,7 @@ public class Member {
         membershipfee = new MembershipFee(getAgeOn(LocalDate.now()), active);
     }
 
-    // Bruges ved indlæsning, så medlemmet beholder sit medlemsnummer fra filen.
+    // Bruges ved indlæsning (fileHandler), så medlemmet beholder sit medlemsnummer fra filen.
     public Member(int id, String firstName, String lastName, LocalDate birthday, boolean active){
         setFirstName(firstName);
         setLastName(lastName);
@@ -114,7 +114,7 @@ public class Member {
         return this.memberId;
     }
 
-    // Medlemstypen bliver skrevet i sidste kolonne i medlemsfilen.
+    // FileHandler bruger medlemstypen til at oprette den rigtige slags medlem ved næste start.
     public String getMemberType(){
         if(active){
             return "RECREATIONAL";
@@ -122,13 +122,17 @@ public class Member {
         return "PASSIVE";
     }
 
-    // Almindelige medlemmer har ingen konkurrencediscipliner at gemme.
+    // Et almindeligt medlem har ingen discipliner eller resultater. CompetitiveSwimmer har sine egne versioner af metoderne.
     public ArrayList<Stroke> getStrokes(){
         return new ArrayList<>();
     }
 
     public TrainingResult getBestTrainingResult(Stroke stroke){
         return null;
+    }
+
+    public ArrayList<SwimMeetResult> getSwimMeetResults(){
+        return new ArrayList<>();
     }
 
     public String getFirstName()
