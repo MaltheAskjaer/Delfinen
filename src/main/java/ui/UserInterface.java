@@ -1,9 +1,7 @@
 package ui;
 
 import controller.Controller;
-import domain.Member;
-import domain.Stroke;
-import domain.TrainingResult;
+import domain.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -176,18 +174,24 @@ public class UserInterface {
     private void trainerStart() {
         if (correctPin(controller.getTrainerPin())) {
             System.out.println("Du er nu logget ind som træner!\n");
-            while (true)
-            {
+
+            while (true) {
                 System.out.println("""
                     1. Registrér træningstid
-                    2. Gå til menu
+                    2. Registrér stævneresultat
+                    3. Se træningsresultater
+                    4. Se stævneresultater
+                    5. Gå til menu
                     """);
 
                 int choice = readInt("Vælg: ");
 
                 switch (choice) {
                     case 1 -> registerTrainingResult();
-                    case 2 -> {
+                    case 2 -> registerSwimMeetResult();
+                    case 3 -> showTrainingResults();
+                    case 4 -> showSwimMeetResults();
+                    case 5 -> {
                         return;
                     }
                     default -> System.out.println("Ugyldigt valg! Vælg igen.");
@@ -214,6 +218,101 @@ public class UserInterface {
             }
         } catch (IllegalArgumentException e) {
             System.out.println("Registreringen blev afvist. " + e.getMessage());
+        }
+    }
+
+    private void registerSwimMeetResult() {
+        int memberId = readInt("Medlemsnummer: ");
+        String meetName = readMeetName();
+        LocalDate meetDate = readDate("Stævnets dato [dd-MM-yyyy]: ");
+        Stroke stroke = readStroke();
+        int placement = readInt("Placering: ");
+        long timeInSeconds = readLong("Tid i sekunder: ");
+
+        try {
+            SwimMeet swimMeet = new SwimMeet(meetName, meetDate);
+
+            SwimMeetResult result = new SwimMeetResult(swimMeet,stroke,placement,timeInSeconds);
+
+            controller.addSwimMeetResult(memberId, result);
+            System.out.println("Stævneresultatet er registreret.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Registreringen blev afvist. " + e.getMessage());
+        }
+    }
+    private void showTrainingResults() {
+        boolean foundResult = false;
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        for (Member member : controller.getMembers()) {
+            if (member instanceof CompetitiveSwimmer) {
+                CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
+
+                for (Stroke stroke : swimmer.getStrokes()) {
+                    TrainingResult result =
+                            swimmer.getBestTrainingResult(stroke);
+
+                    if (result != null) {
+                        System.out.println("Svømmer: " + swimmer.getName());
+                        System.out.println("Medlemsnummer: " + swimmer.getMemberId());
+                        System.out.println("Disciplin: " + stroke);
+                        System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
+                        System.out.println("Dato: " + result.getDate().format(formatter));
+                        System.out.println();
+
+                        foundResult = true;
+                    }
+                }
+            }
+        }
+
+        if (!foundResult) {
+            System.out.println( "Der er ikke registreret nogen træningsresultater endnu.");
+        }
+    }
+
+    private void showSwimMeetResults() {
+        boolean foundResult = false;
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        for (Member member : controller.getMembers()) {
+            if (member instanceof CompetitiveSwimmer) {
+                CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
+
+                for (SwimMeetResult result : swimmer.getSwimMeetResults()) {
+                    SwimMeet swimMeet = result.getSwimMeet();
+
+                    System.out.println("Svømmer: " + swimmer.getName());
+                    System.out.println("Medlemsnummer: " + swimmer.getMemberId());
+                    System.out.println("Stævne: " + swimMeet.getName());
+                    System.out.println("Dato: " + swimMeet.getDate().format(formatter));
+                    System.out.println("Disciplin: " + result.getStroke());
+                    System.out.println("Placering: " + result.getPlacement());
+                    System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
+                    System.out.println();
+
+                    foundResult = true;
+                }
+            }
+        }
+
+        if (!foundResult) {
+            System.out.println("Der er ikke registreret nogen stævneresultater endnu." );
+        }
+    }
+
+    private String readMeetName() {
+        while (true) {
+            System.out.print("Stævnets navn: ");
+            String name = scanner.nextLine().trim();
+
+            if (!name.isBlank()) {
+                return name;
+            }
+
+            System.out.println("Stævnets navn må ikke være tomt.");
         }
     }
 
