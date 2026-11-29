@@ -3,6 +3,7 @@ package ui;
 import controller.Controller;
 import domain.*;
 
+import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -15,7 +16,13 @@ public class UserInterface {
     Controller controller = new Controller();
 
     public void start() {
-        while (true) {
+        try {
+            controller.load();
+        } catch (FileNotFoundException e){
+            System.out.println("Ingen gemte medlemmer fundet. Klubben starter tom.");
+        }
+        while (true)
+        {
             System.out.println("Velkommen til Delfinen!\n");
             System.out.println("Vælg bruger: ");
             System.out.println("""
@@ -31,7 +38,17 @@ public class UserInterface {
                 case 2 -> treasurerStart();
                 case 3 -> trainerStart();
                 case 4 -> {
-                    return;
+                    // Hvis indlæsningen sprang data over, ville en ny gemning overskrive de oprindelige filer.
+                    if(controller.getSkippedLineCount() > 0){
+                        System.out.println("Programmet lukker uden at gemme, fordi nogle medlemslinjer ikke kunne indlæses.");
+                        return;
+                    }
+                    try {
+                        controller.save();
+                        return;
+                    } catch (FileNotFoundException e){
+                        System.out.println("Kunne ikke gemme medlemmerne: " + e.getMessage());
+                    }
                 }
                 default -> System.out.println("Ugyldigt valg! Vælg igen");
             }
@@ -97,7 +114,7 @@ public class UserInterface {
             if(member != null) {
                 System.out.println("\nÅrskontingent: ");
 
-                System.out.println(member.getName() + " - " + controller.getMembershipFeeAmount(member) + " kr.");
+                System.out.println(member.getFirstName() + " " + member.getLastName() + " - " + controller.getMembershipFeeAmount(member) + " kr.");
                 if(member.hasPaid()){
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
                     System.out.println("Betalt d. " + member.getPaidDate().format(formatter));
@@ -118,7 +135,9 @@ public class UserInterface {
         LocalDate date = LocalDate.now();
         System.out.println("\nÅrskontingenter: ");
         for(Member member : controller.getMembers()){
-            System.out.println(member.getName() + " - " + member.getMembershipFeeAmount() + " kr.");
+            int age = member.getAgeOn(date);
+            int amount = controller.getMembershipFeeAmount(member);
+            System.out.println(member.getFirstName() + " " + member.getLastName() + " - " + amount + " kr.");
         }
         System.out.println();
     }
@@ -254,7 +273,7 @@ public class UserInterface {
                             swimmer.getBestTrainingResult(stroke);
 
                     if (result != null) {
-                        System.out.println("Svømmer: " + swimmer.getName());
+                        System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
                         System.out.println("Medlemsnummer: " + swimmer.getMemberId());
                         System.out.println("Disciplin: " + stroke);
                         System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
@@ -284,7 +303,7 @@ public class UserInterface {
                 for (SwimMeetResult result : swimmer.getSwimMeetResults()) {
                     SwimMeet swimMeet = result.getSwimMeet();
 
-                    System.out.println("Svømmer: " + swimmer.getName());
+                    System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
                     System.out.println("Medlemsnummer: " + swimmer.getMemberId());
                     System.out.println("Stævne: " + swimMeet.getName());
                     System.out.println("Dato: " + swimMeet.getDate().format(formatter));

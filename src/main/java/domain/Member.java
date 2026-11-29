@@ -4,6 +4,7 @@ import java.time.Period;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 
 public class Member {
 
@@ -15,14 +16,31 @@ public class Member {
     private boolean active;
     private MembershipFee membershipfee;
 
-    public Member(String firstName, String lastName, LocalDate birthday, boolean active){
-        this.memberId = nextId;
-        nextId++;
+    // Et nyt medlem får det næste ledige medlemsnummer.
+    public Member(String firstName, String lastName, LocalDate birthday, boolean active) {
         setFirstName(firstName);
         setLastName(lastName);
         setBirthday(birthday);
         setActive(active);
+        this.memberId = nextId;
+        nextId++;
         membershipfee = new MembershipFee(getAgeOn(LocalDate.now()), active);
+    }
+
+    // Bruges ved indlæsning (fileHandler), så medlemmet beholder sit medlemsnummer fra filen.
+    public Member(int id, String firstName, String lastName, LocalDate birthday, boolean active){
+        setFirstName(firstName);
+        setLastName(lastName);
+        setBirthday(birthday);
+        setActive(active);
+        this.memberId = id;
+        membershipfee = new MembershipFee(getAgeOn(LocalDate.now()), active);
+
+
+        // Nye medlemmer skal have et nummer over dem, vi allerede har indlæst.
+        if(id >= nextId){
+            nextId = id + 1;
+        }
     }
 
     public int getMembershipFeeAmount(){
@@ -43,6 +61,10 @@ public class Member {
 
     public void setPaid(boolean paid){
         this.membershipfee.setPaid(paid);
+    }
+
+    public void restorePayment(LocalDate date) {
+        membershipfee.restorePayment(date);
     }
 
     public void setFirstName(String firstName) {
@@ -92,9 +114,35 @@ public class Member {
         return this.memberId;
     }
 
-    public String getName()
+    // FileHandler bruger medlemstypen til at oprette den rigtige slags medlem ved næste start.
+    public String getMemberType(){
+        if(active){
+            return "RECREATIONAL";
+        }
+        return "PASSIVE";
+    }
+
+    // Et almindeligt medlem har ingen discipliner eller resultater. CompetitiveSwimmer har sine egne versioner af metoderne.
+    public ArrayList<Stroke> getStrokes(){
+        return new ArrayList<>();
+    }
+
+    public TrainingResult getBestTrainingResult(Stroke stroke){
+        return null;
+    }
+
+    public ArrayList<SwimMeetResult> getSwimMeetResults(){
+        return new ArrayList<>();
+    }
+
+    public String getFirstName()
     {
-        return this.firstName + " " + this.lastName;
+        return this.firstName;
+    }
+
+    public String getLastName()
+    {
+        return this.lastName;
     }
 
     public LocalDate getBirthday()
@@ -113,7 +161,7 @@ public class Member {
         String result = "\n";
         result += "Medlemsnummer: " + getFormattedMemberId();
         result += "\nMedlemskab: " + (active ? "Aktivt" : "Passivt");
-        result += "\nNavn: " + this.getName();
+        result += "\nNavn: " + this.getFirstName() + " " + this.getLastName();
         result += "\nAlder: " + this.getAgeOn(LocalDate.now()) + " år";
         return result;
     }

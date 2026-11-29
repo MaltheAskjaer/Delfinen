@@ -31,6 +31,12 @@ public class MembershipFee {
         this.paidDate = LocalDate.now();
     }
 
+    // Ved indlæsning skal betalingen beholde den dato, hvor kassereren registrerede den.
+    public void restorePayment(LocalDate date) {
+        paid = true;
+        paidDate = date;
+    }
+
     public void setNewAmount(int age, boolean active){
         amount = calculateAmount(age, active);
         this.paid = false;
