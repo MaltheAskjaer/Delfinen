@@ -118,4 +118,18 @@ public class Controller {
     }
 
 
+    public void addSwimMeetResult(int memberId, SwimMeetResult result) {
+        Member member = findMemberById(memberId);
+
+        if (member == null) {
+            throw new IllegalArgumentException("Der findes ikke et medlem med det medlemsnummer.");
+        }
+
+        if (!(member instanceof CompetitiveSwimmer)) {
+            throw new IllegalArgumentException( "Medlemmet er ikke en konkurrencesvømmer.");
+        }
+
+        CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
+        swimmer.addSwimMeetResult(result);
+    }
 }

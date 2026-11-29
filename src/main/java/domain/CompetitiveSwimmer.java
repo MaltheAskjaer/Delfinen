@@ -109,5 +109,21 @@ public class CompetitiveSwimmer extends Member {
 
         return null;
     }
+    private ArrayList<SwimMeetResult> swimMeetResults = new ArrayList<>();
+
+    public void addSwimMeetResult(SwimMeetResult result) {
+        if (result == null) {
+            throw new IllegalArgumentException("Stævneresultatet mangler.");
+        }
+
+        if (!strokes.contains(result.getStroke())) {
+            throw new IllegalArgumentException( "Svømmeren er ikke aktiv i disciplinen " + result.getStroke());
+        }
+        swimMeetResults.add(result);
+    }
+
+    public ArrayList<SwimMeetResult> getSwimMeetResults() {
+        return swimMeetResults;
+    }
 
 }
