@@ -98,7 +98,7 @@ public class Controller {
 
         return null;
     }
-    // Giver klubbens medlemsliste videre til FileHandler, når programmet skal gemme.
+
     public void save() throws FileNotFoundException {
         fileHandler.save(getMembers());
     }

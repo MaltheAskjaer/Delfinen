@@ -21,7 +21,7 @@ public class FileHandler {
     private final String strokeFile;
     private final String meetFile;
 
-    // Programmet og testene kan give hver deres filnavne.
+    // Testene bruger andre filnavne, så de ikke overskriver klubbens data.
     public FileHandler(String memberFile, String strokeFile, String meetFile) {
         this.memberFile = memberFile;
         this.strokeFile = strokeFile;
@@ -33,7 +33,7 @@ public class FileHandler {
     }
 
 
-    // Ved afslutning af programmet skrives hele medlemslisten og de tilhørende resultater til filerne.
+    // Overskriver de tre filer med klubbens medlemmer, discipliner og stævneresultater.
     public void save(ArrayList<Member> memberList) throws FileNotFoundException {
         PrintStream members = new PrintStream(new File(memberFile));
         members.println(MEMBER_HEADER);
@@ -82,7 +82,7 @@ public class FileHandler {
         swimMeet.close();
     }
 
-    // Læser ét medlem ad gangen og henter svømmerens resultater fra de to andre filer.
+    // Genskaber medlemmerne fra filen. For konkurrencesvømmere hentes også discipliner og resultater.
     public ArrayList<Member> load() throws FileNotFoundException {
         skippedLineCount = 0;
         ArrayList<Member> memberList = new ArrayList<>();
@@ -151,7 +151,7 @@ public class FileHandler {
         return memberList;
     }
 
-    // Returnerer svømmerens discipliner og lægger de gemte træningstider i results.
+    // Returnerer svømmerens discipliner og tilføjer eventuelle træningstider til listen results.
     private ArrayList<Stroke> loadStrokes(int memberId, ArrayList<TrainingResult> results) throws FileNotFoundException {
         ArrayList<Stroke> strokes = new ArrayList<>();
         File file = new File(strokeFile);
@@ -196,7 +196,7 @@ public class FileHandler {
         return strokes;
     }
 
-    // Lægger stævneresultaterne direkte på den svømmer, som load() lige har oprettet.
+    // Finder stævneresultater med svømmerens medlemsnummer og føjer dem til svømmeren.
     private void loadMeetResults(CompetitiveSwimmer swimmer) throws FileNotFoundException{
         File file = new File(meetFile);
         if(!file.exists()){
