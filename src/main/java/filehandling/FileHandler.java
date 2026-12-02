@@ -141,9 +141,7 @@ public class FileHandler {
                     Member member = memberList.get(memberList.size() - 1);
                     member.restorePayment(LocalDate.parse(parts[6]));
                     }
-            } catch (IllegalArgumentException e) {
-                skippedLineCount++;
-            } catch (DateTimeParseException e) {
+            } catch (IllegalArgumentException | DateTimeParseException e) {
                 skippedLineCount++;
             }
         }
@@ -231,9 +229,7 @@ public class FileHandler {
                     SwimMeet meet = new SwimMeet(name, date);
                     SwimMeetResult result = new SwimMeetResult(meet, stroke, placement, seconds);
                     swimmer.addSwimMeetResult(result);
-                } catch (IllegalArgumentException e){
-                    skippedLineCount++;
-                } catch (DateTimeParseException e){
+                } catch (IllegalArgumentException | DateTimeParseException e){
                     skippedLineCount++;
                 }
             }
