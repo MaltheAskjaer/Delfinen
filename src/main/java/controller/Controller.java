@@ -132,4 +132,8 @@ public class Controller {
         CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
         swimmer.addSwimMeetResult(result);
     }
+
+    public int getTotalExpectedFees(){
+        return treasurer.getTotalExpectedFees(getMembers());
+    }
 }

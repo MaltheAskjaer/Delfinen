@@ -54,4 +54,21 @@ class ClubTreasurerTest {
         assertNull(member.getPaidDate());
         assertEquals(1600, member.getMembershipFeeAmount());
     }
+
+    @Test
+    void totalExpectedFeesIncludesPaidAndUnpaidMembers() {
+        Member passiveMember = new Member("Anna", "Jensen", LocalDate.of(2000, 1, 1), false);
+        passiveMember.setPaid(false);
+
+        Member activeMember = new Member("Emil", "Hansen", LocalDate.now().minusYears(25), true);
+        activeMember.setPaid(true);
+
+        ArrayList<Member> members = new ArrayList<>();
+        members.add(passiveMember);
+        members.add(activeMember);
+
+        int total = treasurer.getTotalExpectedFees(members);
+
+        assertEquals(2100, total);
+    }
 }

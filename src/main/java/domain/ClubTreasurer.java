@@ -18,6 +18,16 @@ public class ClubTreasurer {
         return member.getMembershipFeeAmount();
     }
 
+    public int getTotalExpectedFees(ArrayList<Member> members){
+        int total = 0;
+
+        for(Member member : members){
+            total += getFeeAmount(member);
+        }
+
+        return total;
+    }
+
     public void startNewPaymentYear(ArrayList<Member> members){
         if(members == null || members.isEmpty()){
             throw new IllegalArgumentException("Ingen medlemmer i medlemslisten");

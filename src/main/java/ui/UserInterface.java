@@ -91,7 +91,8 @@ public class UserInterface {
                         2. Vis alle kontingenter
                         3. Registrer betaling
                         4. Start nyt betalingsår
-                        5. Gå til menu
+                        5. Se forventet kontingentindtægt
+                        6. Gå til menu
                         """);
                 int choice = readInt("Vælg: ");
 
@@ -100,7 +101,8 @@ public class UserInterface {
                     case 2 -> showAllMembershipFees();
                     case 3 -> recordPayment();
                     case 4 -> startNewPaymentYear();
-                    case 5 -> {
+                    case 5 -> showAllExpectedFees();
+                    case 6 -> {
                         return;
                     }
                     default -> System.out.println("Ugyldigt valg! Vælg igen");
@@ -559,5 +561,9 @@ public class UserInterface {
             }
         }
         return member;
+    }
+
+    public void showAllExpectedFees(){
+        System.out.print("Den forventede indtægt ligger på: " + controller.getTotalExpectedFees() + " kr. \n");
     }
 }
