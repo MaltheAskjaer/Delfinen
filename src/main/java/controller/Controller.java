@@ -136,4 +136,8 @@ public class Controller {
     public int getTotalExpectedFees(){
         return treasurer.getTotalExpectedFees(getMembers());
     }
+
+    public ArrayList<Member> getUnpaidMembers(){
+        return treasurer.getUnpaidMembers(getMembers());
+    }
 }

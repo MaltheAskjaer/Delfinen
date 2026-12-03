@@ -71,4 +71,33 @@ class ClubTreasurerTest {
 
         assertEquals(2100, total);
     }
+
+    @Test
+    void unpaidMembersListContainsOnlyMembersWhoHaveNotPaid() {
+        Member anna = new Member("Anna", "Jensen", LocalDate.of(2000, 1, 1), false);
+        Member emil = new Member("Emil", "Hansen", LocalDate.of(2000, 1, 1), true);
+        emil.setPaid(true);
+
+        ArrayList<Member> members = new ArrayList<>();
+        members.add(anna);
+        members.add(emil);
+
+        ArrayList<Member> unpaidMembers = treasurer.getUnpaidMembers(members);
+
+        assertEquals(1, unpaidMembers.size());
+        assertTrue(unpaidMembers.contains(anna));
+    }
+
+    @Test
+    void unpaidMembersListIsEmptyWhenAllMembersHavePaid() {
+        Member emil = new Member("Emil", "Hansen", LocalDate.of(2000, 1, 1), true);
+        emil.setPaid(true);
+
+        ArrayList<Member> members = new ArrayList<>();
+        members.add(emil);
+
+        ArrayList<Member> unpaidMembers = treasurer.getUnpaidMembers(members);
+
+        assertTrue(unpaidMembers.isEmpty());
+    }
 }

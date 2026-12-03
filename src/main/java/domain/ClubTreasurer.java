@@ -38,6 +38,18 @@ public class ClubTreasurer {
         }
     }
 
+    public ArrayList<Member> getUnpaidMembers(ArrayList<Member> members){
+        ArrayList<Member> unpaidMembers = new ArrayList<>();
+
+        for(Member member : members){
+            if(!member.hasPaid()){
+                unpaidMembers.add(member);
+            }
+        }
+
+        return unpaidMembers;
+    }
+
 
 
 }

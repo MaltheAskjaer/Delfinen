@@ -4,6 +4,7 @@ import controller.Controller;
 import domain.*;
 
 import java.io.FileNotFoundException;
+import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -92,7 +93,8 @@ public class UserInterface {
                         3. Registrer betaling
                         4. Start nyt betalingsår
                         5. Se forventet kontingentindtægt
-                        6. Gå til menu
+                        6. Se medlemmer i restance
+                        7. Gå til menu
                         """);
                 int choice = readInt("Vælg: ");
 
@@ -102,7 +104,8 @@ public class UserInterface {
                     case 3 -> recordPayment();
                     case 4 -> startNewPaymentYear();
                     case 5 -> showAllExpectedFees();
-                    case 6 -> {
+                    case 6 -> showMembersInArrears();
+                    case 7 -> {
                         return;
                     }
                     default -> System.out.println("Ugyldigt valg! Vælg igen");
@@ -190,6 +193,24 @@ public class UserInterface {
         }
 
 
+    }
+
+    public void showAllExpectedFees(){
+        System.out.print("Den forventede indtægt ligger på: " + controller.getTotalExpectedFees() + " kr. \n");
+    }
+
+    public void showMembersInArrears(){
+        ArrayList<Member> unpaidMembers = controller.getUnpaidMembers();
+
+        if(unpaidMembers.isEmpty()){
+            System.out.println("Ingen medlemmer er i restance");
+        }
+
+        for(Member member : unpaidMembers){
+            System.out.println("\nMedlemmer i restance: ");
+            System.out.println(member.getMemberId() + ": " + member.getFirstName() + " "
+                    + member.getLastName() + " - " + member.getMembershipFeeAmount() + " kr.");
+        }
     }
 
     private void trainerStart() {
@@ -561,9 +582,5 @@ public class UserInterface {
             }
         }
         return member;
-    }
-
-    public void showAllExpectedFees(){
-        System.out.print("Den forventede indtægt ligger på: " + controller.getTotalExpectedFees() + " kr. \n");
     }
 }
