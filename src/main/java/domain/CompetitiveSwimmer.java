@@ -43,8 +43,7 @@ public class CompetitiveSwimmer extends Member {
     @Override
     public String toString(){
         String result = super.toString();
-        int age = this.getAgeOn(LocalDate.now());
-        if (age < 18)
+        if (isJunior())
         {
             result += "\nHold: Junior";
         } else

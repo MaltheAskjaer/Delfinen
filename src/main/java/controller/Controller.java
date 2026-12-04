@@ -140,4 +140,12 @@ public class Controller {
     public ArrayList<Member> getUnpaidMembers(){
         return treasurer.getUnpaidMembers(getMembers());
     }
+
+    public ArrayList<Member> getJuniorSwimmers(){
+        return trainer.getJuniorSwimmers(getMembers());
+    }
+
+    public ArrayList<Member> getSeniorSwimmers(){
+        return trainer.getSeniorSwimmers(getMembers());
+    }
 }

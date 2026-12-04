@@ -43,6 +43,10 @@ public class Member {
         }
     }
 
+    public boolean isJunior(){
+        return this.getAgeOn(LocalDate.now()) < 18;
+    }
+
     public int getMembershipFeeAmount(){
         return this.membershipfee.getAmount();
     }

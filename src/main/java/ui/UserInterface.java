@@ -142,7 +142,7 @@ public class UserInterface {
         for(Member member : controller.getMembers()){
             int age = member.getAgeOn(date);
             int amount = controller.getMembershipFeeAmount(member);
-            System.out.println(member.getFirstName() + " " + member.getLastName() + " - " + amount + " kr.");
+            System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " " + member.getLastName() + " - " + amount + " kr.");
         }
         System.out.println();
     }
@@ -208,7 +208,7 @@ public class UserInterface {
 
         for(Member member : unpaidMembers){
             System.out.println("\nMedlemmer i restance: ");
-            System.out.println(member.getMemberId() + ": " + member.getFirstName() + " "
+            System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " "
                     + member.getLastName() + " - " + member.getMembershipFeeAmount() + " kr.");
         }
     }
@@ -223,7 +223,8 @@ public class UserInterface {
                     2. Registrér stævneresultat
                     3. Se træningsresultater
                     4. Se stævneresultater
-                    5. Gå til menu
+                    5. Se junior- og seniorhold
+                    6. Gå til menu
                     """);
 
                 int choice = readInt("Vælg: ");
@@ -233,7 +234,8 @@ public class UserInterface {
                     case 2 -> registerSwimMeetResult();
                     case 3 -> showTrainingResults();
                     case 4 -> showSwimMeetResults();
-                    case 5 -> {
+                    case 5 -> seeJuniorAndSeniorSwimmers();
+                    case 6 -> {
                         return;
                     }
                     default -> System.out.println("Ugyldigt valg! Vælg igen.");
@@ -389,6 +391,24 @@ public class UserInterface {
                 System.out.println( "Du skal skrive et helt tal i sekunder.");
             }
         }
+    }
+
+    private void seeJuniorAndSeniorSwimmers(){
+        ArrayList<Member> juniors = controller.getJuniorSwimmers();
+        ArrayList<Member> seniors = controller.getSeniorSwimmers();
+
+        System.out.println("\nJunior svømmere: ");
+        for(Member junior : juniors){
+            System.out.println(junior.getFormattedMemberId() + " | " + junior.getFirstName()
+                    + " " + junior.getLastName() + " - Discipliner: " + junior.getStrokes());
+        }
+
+        System.out.println("\nSenior svømmere: ");
+        for(Member senior : seniors){
+            System.out.println(senior.getFormattedMemberId() + " | " + senior.getFirstName()
+                    + " " + senior.getLastName() + " - Discipliner: " + senior.getStrokes());
+        }
+        System.out.println();
     }
 
     private boolean correctPin(int otherPin) {
