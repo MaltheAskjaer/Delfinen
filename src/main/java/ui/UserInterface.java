@@ -381,19 +381,6 @@ public class UserInterface {
         }
     }
 
-    private long readLong(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String input = scanner.nextLine().trim();
-
-            try {
-                return Long.parseLong(input);
-            } catch (NumberFormatException e) {
-                System.out.println( "Du skal skrive et helt tal i sekunder.");
-            }
-        }
-    }
-
     private void seeJuniorAndSeniorSwimmers(){
         ArrayList<Member> juniors = controller.getJuniorSwimmers();
         ArrayList<Member> seniors = controller.getSeniorSwimmers();
@@ -628,7 +615,7 @@ public class UserInterface {
 
     public void showTop5Results(){
         Stroke stroke = readStroke();
-        int choice = 0;
+        int choice;
         ArrayList<TrainingResult> results = null;
         while(true){
             System.out.println("""
