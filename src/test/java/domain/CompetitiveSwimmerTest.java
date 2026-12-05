@@ -60,7 +60,7 @@ class CompetitiveSwimmerTest {
 
         assertTrue(becameBest);
         assertEquals(fasterResult, swimmer.getBestTrainingResult(Stroke.FRONTCRAWL));
-        assertEquals(31, swimmer.getBestTrainingResult(Stroke.FRONTCRAWL).getTimeInSeconds());
+        assertEquals(31, swimmer.getBestTrainingResult(Stroke.FRONTCRAWL).getTimeInHundredths());
         assertEquals(LocalDate.of(2026, 11, 22), swimmer.getBestTrainingResult(Stroke.FRONTCRAWL).getDate());
     }
 

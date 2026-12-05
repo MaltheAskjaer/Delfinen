@@ -126,6 +126,6 @@ class FileHandlerTest {
         assertEquals("COMPETITIVE", loadedSwimmer.getMemberType());
         assertEquals(strokes, loadedSwimmer.getStrokes());
         assertEquals(1, loadedSwimmer.getSwimMeetResults().size());
-        assertEquals(42, loadedSwimmer.getSwimMeetResults().get(0).getTimeInSeconds());
+        assertEquals(42, loadedSwimmer.getSwimMeetResults().get(0).getTimeInHundredths());
     }
 }

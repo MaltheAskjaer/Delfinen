@@ -5,9 +5,9 @@ public class SwimMeetResult {
     private SwimMeet swimMeet;
     private Stroke stroke;
     private int placement;
-    private long timeInSeconds;
+    private int timeInHundredths;
 
-    public SwimMeetResult(SwimMeet swimMeet, Stroke stroke, int placement, long timeInSeconds)
+    public SwimMeetResult(SwimMeet swimMeet, Stroke stroke, int placement, String time)
     {
         if (swimMeet == null) {
             throw new IllegalArgumentException("Stævnet mangler.");
@@ -21,14 +21,39 @@ public class SwimMeetResult {
             throw new IllegalArgumentException("Placeringen skal være større end 0.");
         }
 
-        if (timeInSeconds <= 0) {
+        if (TimeFormat.parse(time) <= 0) {
             throw new IllegalArgumentException("Tiden skal være større end 0 sekunder.");
         }
 
         this.swimMeet = swimMeet;
         this.stroke = stroke;
         this.placement = placement;
-        this.timeInSeconds = timeInSeconds;
+        this.timeInHundredths = TimeFormat.parse(time);
+    }
+
+    // Til FileHandler
+    public SwimMeetResult(SwimMeet swimMeet, Stroke stroke, int placement, int time)
+    {
+        if (swimMeet == null) {
+            throw new IllegalArgumentException("Stævnet mangler.");
+        }
+
+        if (stroke == null) {
+            throw new IllegalArgumentException("Disciplinen mangler.");
+        }
+
+        if (placement <= 0) {
+            throw new IllegalArgumentException("Placeringen skal være større end 0.");
+        }
+
+        if (time <= 0) {
+            throw new IllegalArgumentException("Tiden skal være større end 0 sekunder.");
+        }
+
+        this.swimMeet = swimMeet;
+        this.stroke = stroke;
+        this.placement = placement;
+        this.timeInHundredths = time;
     }
 
     public SwimMeet getSwimMeet() {
@@ -43,7 +68,7 @@ public class SwimMeetResult {
         return placement;
     }
 
-    public long getTimeInSeconds() {
-        return timeInSeconds;
+    public int getTimeInHundredths() {
+        return timeInHundredths;
     }
 }

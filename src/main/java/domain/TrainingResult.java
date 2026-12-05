@@ -3,12 +3,14 @@ package domain;
 import java.time.LocalDate;
 
 public class TrainingResult {
-    private long timeInSeconds;
+    private int timeInHundredths;
     private LocalDate date;
     private Stroke stroke;
+    private CompetitiveSwimmer swimmer;
 
-    public TrainingResult(long timeInSeconds, LocalDate date, Stroke stroke) {
-        if (timeInSeconds <= 0)
+    public TrainingResult(String time, LocalDate date, Stroke stroke) {
+
+        if (TimeFormat.parse(time) <= 0)
         {
             throw new IllegalArgumentException("Tiden skal være større end 0.");
         }
@@ -22,13 +24,35 @@ public class TrainingResult {
             throw new IllegalArgumentException("Disciplinen mangler.");
         }
 
-        this.timeInSeconds = timeInSeconds;
+        this.timeInHundredths = TimeFormat.parse(time);
         this.date = date;
         this.stroke = stroke;
     }
 
-    public long getTimeInSeconds() {
-        return timeInSeconds;
+    // Til FileHandler
+    public TrainingResult(int time, LocalDate date, Stroke stroke) {
+
+        if (time <= 0)
+        {
+            throw new IllegalArgumentException("Tiden skal være større end 0.");
+        }
+        if (date == null) {
+            throw new IllegalArgumentException("Datoen mangler.");
+        }
+        if (date.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Datoen må ikke være i fremtiden.");
+        }
+        if (stroke == null) {
+            throw new IllegalArgumentException("Disciplinen mangler.");
+        }
+
+        this.timeInHundredths = time;
+        this.date = date;
+        this.stroke = stroke;
+    }
+
+    public int getTimeInHundredths() {
+        return timeInHundredths;
     }
 
     public LocalDate getDate() {
@@ -37,5 +61,13 @@ public class TrainingResult {
 
     public Stroke getStroke() {
         return stroke;
+    }
+
+    void setSwimmer(CompetitiveSwimmer swimmer) {
+        this.swimmer = swimmer;
+    }
+
+    public CompetitiveSwimmer getSwimmer() {
+        return swimmer;
     }
 }

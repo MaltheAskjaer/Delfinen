@@ -6,6 +6,8 @@ import java.util.ArrayList;
 public class CompetitiveSwimmer extends Member {
 
     private ArrayList<Stroke> strokes;
+    private ArrayList<SwimMeetResult> swimMeetResults;
+    private ArrayList<TrainingResult> bestTrainingResults;
 
     public CompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes) {
         super(firstName, lastName, birthday, active);
@@ -13,6 +15,8 @@ public class CompetitiveSwimmer extends Member {
             throw new IllegalArgumentException("Aktive konkurrencesvømmere skal minimum have en disciplin registreret.");
         }
         this.strokes = strokes;
+        swimMeetResults = new ArrayList<>();
+        bestTrainingResults = new ArrayList<>();
     }
 
     // Genskaber en svømmer med medlemsnummeret og disciplinerne fra filerne.
@@ -22,6 +26,8 @@ public class CompetitiveSwimmer extends Member {
             throw new IllegalArgumentException("Aktive konkurrencesvømmere skal minimum have en disciplin regisreret");
         }
         this.strokes = strokes;
+        swimMeetResults = new ArrayList<>();
+        bestTrainingResults = new ArrayList<>();
     }
 
     // FileHandler får svømmerens discipliner via denne version af getStrokes().
@@ -67,8 +73,6 @@ public class CompetitiveSwimmer extends Member {
         return result;
     }
 
-    private ArrayList<TrainingResult> bestTrainingResults = new ArrayList<>();
-
     public boolean addTrainingResult(TrainingResult result) {
 
         if (result == null) {
@@ -80,12 +84,15 @@ public class CompetitiveSwimmer extends Member {
                     "Svømmeren er ikke aktiv i disciplinen " + result.getStroke()
             );
         }
+
+        result.setSwimmer(this);
+
         for (int i = 0; i < bestTrainingResults.size(); i++) {
             TrainingResult currentResult = bestTrainingResults.get(i);
 
             if (currentResult.getStroke() == result.getStroke()) {
-                if (result.getTimeInSeconds()
-                        < currentResult.getTimeInSeconds()) {
+                if (result.getTimeInHundredths()
+                        < currentResult.getTimeInHundredths()) {
                     bestTrainingResults.set(i, result);
                     return true;
                 }
@@ -108,7 +115,6 @@ public class CompetitiveSwimmer extends Member {
 
         return null;
     }
-    private ArrayList<SwimMeetResult> swimMeetResults = new ArrayList<>();
 
     public void addSwimMeetResult(SwimMeetResult result) {
         if (result == null) {

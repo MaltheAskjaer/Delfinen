@@ -148,4 +148,20 @@ public class Controller {
     public ArrayList<Member> getSeniorSwimmers(){
         return trainer.getSeniorSwimmers(getMembers());
     }
+
+    public ArrayList<TrainingResult> getTop5Results(Stroke stroke, ArrayList<Member> swimmers){
+        ArrayList<TrainingResult> top5Results = new ArrayList<>();
+
+        for(Member swimmer : swimmers){
+            TrainingResult result = swimmer.getBestTrainingResult(stroke);
+            if(result != null){
+                top5Results.add(result);
+            }
+        }
+
+        top5Results.sort(new FastestTimeComparator());
+        int size = Math.min(5, top5Results.size());
+        return new ArrayList<>(top5Results.subList(0, size));
+    }
+
 }

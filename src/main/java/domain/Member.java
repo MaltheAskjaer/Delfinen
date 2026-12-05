@@ -127,6 +127,7 @@ public class Member {
     }
 
     // Et almindeligt medlem har ingen discipliner eller resultater. CompetitiveSwimmer har sine egne versioner af metoderne.
+    // Burde vi bare gøre dem void hvis ikke de skal bruges? Eller sortere i FileHandler?
     public ArrayList<Stroke> getStrokes(){
         return new ArrayList<>();
     }

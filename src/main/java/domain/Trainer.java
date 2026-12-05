@@ -10,6 +10,7 @@ public class Trainer {
         return pinCode;
     }
 
+    //Have én getCompetitiveSwimmers() og fordel dem til junior og senior i Controller eller UI?
     public ArrayList<Member> getJuniorSwimmers(ArrayList<Member> members){
         ArrayList<Member> juniorSwimmers = new ArrayList<>();
 

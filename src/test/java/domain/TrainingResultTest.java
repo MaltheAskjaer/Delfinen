@@ -10,13 +10,13 @@ class TrainingResultTest
 {
     @Test
     void constructorStoresTrainingResultDetails() {
-        long timeInSeconds = 32;
+        int timeInSeconds = 32;
         LocalDate date = LocalDate.now();
         Stroke stroke = Stroke.FRONTCRAWL;
 
         TrainingResult result = new TrainingResult(timeInSeconds, date, stroke);
 
-        assertEquals(timeInSeconds, result.getTimeInSeconds());
+        assertEquals(timeInSeconds, result.getTimeInHundredths());
         assertEquals(date, result.getDate());
         assertEquals(stroke, result.getStroke());
     }

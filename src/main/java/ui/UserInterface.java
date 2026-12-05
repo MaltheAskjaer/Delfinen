@@ -4,7 +4,6 @@ import controller.Controller;
 import domain.*;
 
 import java.io.FileNotFoundException;
-import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -224,7 +223,8 @@ public class UserInterface {
                     3. Se træningsresultater
                     4. Se stævneresultater
                     5. Se junior- og seniorhold
-                    6. Gå til menu
+                    6. Se top 5 svømmere
+                    7. Gå til menu
                     """);
 
                 int choice = readInt("Vælg: ");
@@ -235,7 +235,8 @@ public class UserInterface {
                     case 3 -> showTrainingResults();
                     case 4 -> showSwimMeetResults();
                     case 5 -> seeJuniorAndSeniorSwimmers();
-                    case 6 -> {
+                    case 6 -> showTop5Results();
+                    case 7 -> {
                         return;
                     }
                     default -> System.out.println("Ugyldigt valg! Vælg igen.");
@@ -246,12 +247,12 @@ public class UserInterface {
 
     private void registerTrainingResult() {
         int memberId = readInt("Medlemsnummer: ");
-        long timeInSeconds = readLong("Tid i sekunder: ");
+        String time = readTime("Indtast tid [m:ss.hh]: ");
         LocalDate date = readDate("Dato [dd-MM-yyyy]: ");
         Stroke stroke = readStroke();
 
         try {
-            TrainingResult result = new TrainingResult(timeInSeconds, date, stroke);
+            TrainingResult result = new TrainingResult(time, date, stroke);
 
             boolean becameBest = controller.addTrainingResult(memberId, result);
 
@@ -271,12 +272,12 @@ public class UserInterface {
         LocalDate meetDate = readDate("Stævnets dato [dd-MM-yyyy]: ");
         Stroke stroke = readStroke();
         int placement = readInt("Placering: ");
-        long timeInSeconds = readLong("Tid i sekunder: ");
+        String time = readTime("Indtast tid [m:ss.hh]: ");
 
         try {
             SwimMeet swimMeet = new SwimMeet(meetName, meetDate);
 
-            SwimMeetResult result = new SwimMeetResult(swimMeet,stroke,placement,timeInSeconds);
+            SwimMeetResult result = new SwimMeetResult(swimMeet,stroke,placement,time);
 
             controller.addSwimMeetResult(memberId, result);
             System.out.println("Stævneresultatet er registreret.");
@@ -288,7 +289,7 @@ public class UserInterface {
         boolean foundResult = false;
         DateTimeFormatter formatter =
                 DateTimeFormatter.ofPattern("dd-MM-yyyy");
-
+        //getSeniorSwimmers() og getJuniorSwimmers()
         for (Member member : controller.getMembers()) {
             if (member instanceof CompetitiveSwimmer) {
                 CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
@@ -301,7 +302,7 @@ public class UserInterface {
                         System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
                         System.out.println("Medlemsnummer: " + swimmer.getMemberId());
                         System.out.println("Disciplin: " + stroke);
-                        System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
+                        System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
                         System.out.println("Dato: " + result.getDate().format(formatter));
                         System.out.println();
 
@@ -334,7 +335,7 @@ public class UserInterface {
                     System.out.println("Dato: " + swimMeet.getDate().format(formatter));
                     System.out.println("Disciplin: " + result.getStroke());
                     System.out.println("Placering: " + result.getPlacement());
-                    System.out.println("Tid: " + result.getTimeInSeconds() + " sekunder");
+                    System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
                     System.out.println();
 
                     foundResult = true;
@@ -449,6 +450,27 @@ public class UserInterface {
             for (Member member : controller.getMembers()) {
                 System.out.println(member);
             }
+        }
+    }
+
+    private String readTime(String prompt){
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+
+            if (!input.matches("\\d+:[0-5]\\d[\\.,]\\d{2}")) {
+                System.out.println("Forkert format. Brug fx 2:15.54.");
+                continue;
+            }
+
+            input = input.replace(',', '.');
+
+            if (TimeFormat.parse(input) == 0) {
+                System.out.println("Tiden skal være større end 0:00.00.");
+                continue;
+            }
+
+            return input;
         }
     }
 
@@ -602,5 +624,38 @@ public class UserInterface {
             }
         }
         return member;
+    }
+
+    public void showTop5Results(){
+        Stroke stroke = readStroke();
+        int choice = 0;
+        ArrayList<TrainingResult> results = null;
+        while(true){
+            System.out.println("""
+                hold:
+                1. Senior
+                2. Junior
+                
+                """);
+            choice = readInt("Vælg: ");
+            if(choice == 1 || choice == 2){
+                break;
+            }
+            System.out.println("Vælg enten senior- eller juniorholdet\n");
+        }
+
+        if(choice == 1){
+            results = controller.getTop5Results(stroke, controller.getSeniorSwimmers());
+        }
+
+        if(choice == 2){
+            results = controller.getTop5Results(stroke, controller.getJuniorSwimmers());
+        }
+
+        for(TrainingResult result : results){
+
+        }
+
+
     }
 }

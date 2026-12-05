@@ -14,8 +14,8 @@ import java.util.Scanner;
 // Medlemsnummeret forbinder hvert medlem med de rigtige discipliner og stævneresultater.
 public class FileHandler {
     private static final String MEMBER_HEADER = "id;firstName;lastName;birthday;memberType;paid;paidDate";
-    private static final String STROKE_HEADER = "memberId;stroke;timeInSeconds;date";
-    private static final String MEET_RESULT_HEADER = "memberId;swimMeetName;date;stroke;placement;timeInSeconds";
+    private static final String STROKE_HEADER = "memberId;stroke;timeInHundreths;date";
+    private static final String MEET_RESULT_HEADER = "memberId;swimMeetName;date;stroke;placement;timeInHundreths";
     private int skippedLineCount;
     private final String memberFile;
     private final String strokeFile;
@@ -59,7 +59,7 @@ public class FileHandler {
                 String line = member.getMemberId() + ";" + stroke.name();
 
                 if(result != null){
-                    strokes.println(line + ";" + result.getTimeInSeconds() + ";" + result.getDate());
+                    strokes.println(line + ";" + result.getTimeInHundredths() + ";" + result.getDate());
                 } else {
                     strokes.println(line + ";;");
                 }
@@ -70,7 +70,7 @@ public class FileHandler {
                 SwimMeet meet = result.getSwimMeet();
                 String line = member.getMemberId() + ";" + meet.getName() + ";"
                         + meet.getDate() + ";" + result.getStroke().name() + ";"
-                        + result.getPlacement() + ";" + result.getTimeInSeconds();
+                        + result.getPlacement() + ";" + result.getTimeInHundredths();
 
                 swimMeet.println(line);
             }
@@ -107,10 +107,7 @@ public class FileHandler {
                 LocalDate birthday = LocalDate.parse(parts[3]);
                 String memberType = parts[4];
 
-                boolean active = false;
-                if (memberType.equals("RECREATIONAL") || memberType.equals("COMPETITIVE")) {
-                    active = true;
-                }
+                boolean active = memberType.equals("RECREATIONAL") || memberType.equals("COMPETITIVE");
 
                 // Konstruktøren kræver mindst én disciplin, så vi læser dem først.
                 if (memberType.equals("COMPETITIVE")) {
@@ -224,7 +221,7 @@ public class FileHandler {
                     LocalDate date = LocalDate.parse(parts[2]);
                     Stroke stroke = Stroke.valueOf(parts[3]);
                     int placement = Integer.parseInt(parts[4]);
-                    long seconds = Long.parseLong(parts[5]);
+                    int seconds = Integer.parseInt(parts[5]);
 
                     SwimMeet meet = new SwimMeet(name, date);
                     SwimMeetResult result = new SwimMeetResult(meet, stroke, placement, seconds);
