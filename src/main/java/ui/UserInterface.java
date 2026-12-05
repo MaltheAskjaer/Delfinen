@@ -371,7 +371,7 @@ public class UserInterface {
                 System.out.println((i + 1) + ". " + strokes[i]);
             }
 
-            int choice = readInt("Vælg: ");
+            int choice = readInt("\nVælg: ");
 
             if (choice >= 1 && choice <= strokes.length) {
                 return strokes[choice - 1];
@@ -632,10 +632,10 @@ public class UserInterface {
         ArrayList<TrainingResult> results = null;
         while(true){
             System.out.println("""
+                
                 hold:
                 1. Senior
                 2. Junior
-                
                 """);
             choice = readInt("Vælg: ");
             if(choice == 1 || choice == 2){
@@ -652,10 +652,17 @@ public class UserInterface {
             results = controller.getTop5Results(stroke, controller.getJuniorSwimmers());
         }
 
-        for(TrainingResult result : results){
+        int count = 1;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
+        for(TrainingResult result : results){
+            System.out.print(count + ".  ");
+            System.out.print(result.getSwimmer().getFirstName() + "  ");
+            System.out.print(TimeFormat.format(result.getTimeInHundredths()) + "  ");
+            System.out.println(result.getDate().format(formatter));
+            count++;
         }
 
-
+        System.out.println();
     }
 }
