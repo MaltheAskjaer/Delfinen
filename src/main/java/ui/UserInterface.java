@@ -205,8 +205,8 @@ public class UserInterface {
             System.out.println("Ingen medlemmer er i restance");
         }
 
+        System.out.println("\nMedlemmer i restance: ");
         for(Member member : unpaidMembers){
-            System.out.println("\nMedlemmer i restance: ");
             System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " "
                     + member.getLastName() + " - " + member.getMembershipFeeAmount() + " kr.");
         }
