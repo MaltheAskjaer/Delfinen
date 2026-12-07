@@ -17,7 +17,7 @@ public class Controller {
         this.president = new ClubPresident();
         this.treasurer = new ClubTreasurer();
         this.trainer = new Trainer();
-        this.fileHandler = new FileHandler("members.txt", "strokes.txt", "swimMeetResults.txt");
+        this.fileHandler = new FileHandler("eksempeldata/members.txt", "eksempeldata/strokes.txt", "eksempeldata/swimMeetResults.txt");
     }
 
     // Til FileHandler så de rigtige filer ikke bliver overskrevet af tests
