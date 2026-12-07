@@ -16,15 +16,19 @@ public class ClubPresident {
         return pinCode;
     }
 
+    public void addLoadedMember(Member member) {
+        members.add(member);
+    }
+
     public void addMember(String firstName, String lastName, LocalDate birthday, boolean active){
         Member member = new Member(firstName, lastName, birthday, active);
         members.add(member);
     }
 
-    public void addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
-        CompetitiveSwimmer member = new CompetitiveSwimmer(firstName, lastName, birthday, active, strokes);
-        members.add(member);
-
+    public CompetitiveSwimmer addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(firstName, lastName, birthday, active, strokes);
+        members.add(swimmer);
+        return swimmer;
     }
 
     public ArrayList<Member> getMembers()

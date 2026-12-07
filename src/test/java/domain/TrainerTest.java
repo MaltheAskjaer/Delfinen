@@ -24,13 +24,11 @@ class TrainerTest {
                 today.minusYears(18), true, strokes);
         Member noah = new Member("Noah", "Larsen", today.minusYears(17), true);
 
-        ArrayList<Member> members = new ArrayList<>();
-        members.add(anna);
-        members.add(emil);
-        members.add(noah);
+        trainer.addSwimmer((CompetitiveSwimmer) anna);
+        trainer.addSwimmer((CompetitiveSwimmer) emil);
 
-        ArrayList<Member> juniors = trainer.getJuniorSwimmers(members);
-        ArrayList<Member> seniors = trainer.getSeniorSwimmers(members);
+        ArrayList<CompetitiveSwimmer> juniors = trainer.getCompetitiveSwimmers(TeamType.JUNIOR);
+        ArrayList<CompetitiveSwimmer> seniors = trainer.getCompetitiveSwimmers(TeamType.SENIOR);
 
         assertEquals(1, juniors.size());
         assertTrue(juniors.contains(anna));

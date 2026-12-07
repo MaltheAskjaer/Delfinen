@@ -5,7 +5,6 @@ import domain.*;
 
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -119,12 +118,7 @@ public class UserInterface {
                 System.out.println("\nÅrskontingent: ");
 
                 System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " " + member.getLastName() + " - " + controller.getMembershipFeeAmount(member) + " kr.");
-                if(member.hasPaid()){
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                    System.out.println("Betalt d. " + member.getPaidDate().format(formatter));
-                } else {
-                    System.out.println("Ikke betalt");
-                }
+                System.out.println(member.hasPaid() ? " Betalt d. " + member.getPaidDate().format(TimeFormat.formatter()) : "Ikke betalt");
             } else{
                 System.out.println("\nmedlem blev ikke fundet");
             }
@@ -136,12 +130,12 @@ public class UserInterface {
             System.out.println("\nMedlemslisten er tom");
             return;
         }
-        LocalDate date = LocalDate.now();
         System.out.println("\nÅrskontingenter: ");
         for(Member member : controller.getMembers()){
-            int age = member.getAgeOn(date);
             int amount = controller.getMembershipFeeAmount(member);
+            System.out.println();
             System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " " + member.getLastName() + " - " + amount + " kr.");
+            System.out.println(member.hasPaid() ? "Betalt d. " + member.getPaidDate().format(TimeFormat.formatter()) : "Ikke betalt");
         }
         System.out.println();
     }
@@ -154,8 +148,7 @@ public class UserInterface {
                 System.out.println("Betaling er allerede registreret for dette medlem.");
             }else{
                 controller.recordPayment(member);
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                System.out.println("Betaling registreret d. " + LocalDate.now().format(formatter));
+                System.out.println("Betaling registreret d. " + LocalDate.now().format(TimeFormat.formatter()));
             }
         } else{
             System.out.println("Medlem blev ikke fundet");
@@ -195,7 +188,7 @@ public class UserInterface {
     }
 
     public void showAllExpectedFees(){
-        System.out.print("Den forventede indtægt ligger på: " + controller.getTotalExpectedFees() + " kr. \n");
+        System.out.print("Den forventede indtægt for " + LocalDate.now().getYear() + " er: " + controller.getTotalExpectedFees() + " kr. \n");
     }
 
     public void showMembersInArrears(){
@@ -234,7 +227,7 @@ public class UserInterface {
                     case 2 -> registerSwimMeetResult();
                     case 3 -> showTrainingResults();
                     case 4 -> showSwimMeetResults();
-                    case 5 -> seeJuniorAndSeniorSwimmers();
+                    case 5 -> seeCompetitiveSwimmers();
                     case 6 -> showTop5Results();
                     case 7 -> {
                         return;
@@ -286,66 +279,91 @@ public class UserInterface {
         }
     }
     private void showTrainingResults() {
-        boolean foundResult = false;
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        //getSeniorSwimmers() og getJuniorSwimmers()
-        for (Member member : controller.getMembers()) {
-            if (member instanceof CompetitiveSwimmer) {
-                CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
+        Member member = searchMember();
 
-                for (Stroke stroke : swimmer.getStrokes()) {
-                    TrainingResult result =
-                            swimmer.getBestTrainingResult(stroke);
+        if(member instanceof CompetitiveSwimmer swimmer) {
+            for (Stroke stroke : (swimmer.getStrokes())){
+                TrainingResult result = (swimmer.getBestTrainingResult(stroke));
 
-                    if (result != null) {
-                        System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
-                        System.out.println("Medlemsnummer: " + swimmer.getMemberId());
-                        System.out.println("Disciplin: " + stroke);
-                        System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
-                        System.out.println("Dato: " + result.getDate().format(formatter));
-                        System.out.println();
-
-                        foundResult = true;
-                    }
+                if (result != null) {
+                    System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
+                    System.out.println("Medlemsnummer: " + swimmer.getFormattedMemberId());
+                    System.out.println("Disciplin: " + stroke);
+                    System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
+                    System.out.println("Dato: " + result.getDate().format(TimeFormat.formatter()));
+                    System.out.println();
+                } else{
+                    System.out.println( "Der er ikke registreret nogen træningsresultater endnu.");
                 }
             }
+        } else{
+            System.out.println("Medlemmet er ikke konkurrencesvømmer");
         }
 
-        if (!foundResult) {
-            System.out.println( "Der er ikke registreret nogen træningsresultater endnu.");
+        System.out.println();
+    }
+
+    private void printResult(CompetitiveSwimmer swimmer) {
+
+        for (SwimMeetResult result : swimmer.getSwimMeetResults()) {
+            SwimMeet swimMeet = result.getSwimMeet();
+
+            System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
+            System.out.println("Medlemsnummer: " + swimmer.getFormattedMemberId());
+            System.out.println("Stævne: " + swimMeet.getName());
+            System.out.println("Dato: " + swimMeet.getDate().format(TimeFormat.formatter()));
+            System.out.println("Disciplin: " + result.getStroke());
+            System.out.println("Placering: " + result.getPlacement());
+            System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
+            System.out.println();
         }
     }
 
     private void showSwimMeetResults() {
-        boolean foundResult = false;
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        ArrayList<CompetitiveSwimmer> juniors = controller.getCompetitiveSwimmers(TeamType.JUNIOR);
+        ArrayList<CompetitiveSwimmer> seniors = controller.getCompetitiveSwimmers(TeamType.SENIOR);
 
-        for (Member member : controller.getMembers()) {
-            if (member instanceof CompetitiveSwimmer) {
-                CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
-
-                for (SwimMeetResult result : swimmer.getSwimMeetResults()) {
-                    SwimMeet swimMeet = result.getSwimMeet();
-
-                    System.out.println("Svømmer: " + swimmer.getFirstName() + " " + swimmer.getLastName());
-                    System.out.println("Medlemsnummer: " + swimmer.getMemberId());
-                    System.out.println("Stævne: " + swimMeet.getName());
-                    System.out.println("Dato: " + swimMeet.getDate().format(formatter));
-                    System.out.println("Disciplin: " + result.getStroke());
-                    System.out.println("Placering: " + result.getPlacement());
-                    System.out.println("Tid: " + TimeFormat.format(result.getTimeInHundredths()));
-                    System.out.println();
-
-                    foundResult = true;
-                }
+        boolean juniorsHaveResults = false;
+        for (CompetitiveSwimmer junior : juniors) {
+            if (!junior.getSwimMeetResults().isEmpty()) {
+                juniorsHaveResults = true;
+                break;
             }
         }
 
-        if (!foundResult) {
-            System.out.println("Der er ikke registreret nogen stævneresultater endnu." );
+        if (juniorsHaveResults) {
+            System.out.println("\nJunior svømmere: ");
+            for(CompetitiveSwimmer junior : juniors){
+                if (!junior.getSwimMeetResults().isEmpty()) {
+                    printResult(junior);
+                }
+            }
+        } else{
+            System.out.println("Der er ikke registreret nogen stævneresultater for juniorsvømmerne.");
         }
+
+        boolean seniorsHaveResults = false;
+        for (CompetitiveSwimmer senior : seniors) {
+            if (!senior.getSwimMeetResults().isEmpty()) {
+                seniorsHaveResults = true;
+                break;
+            }
+        }
+
+        if (seniorsHaveResults) {
+            System.out.println("\nSenior svømmere: ");
+            for(CompetitiveSwimmer senior : seniors){
+                if (!senior.getSwimMeetResults().isEmpty()) {
+                    printResult(senior);
+                }
+            }
+        } else{
+            System.out.println("Der er ikke registreret nogen stævneresultater for seniorsvømmerne.");
+        }
+
+
+
+        System.out.println();
     }
 
     private String readMeetName() {
@@ -381,18 +399,18 @@ public class UserInterface {
         }
     }
 
-    private void seeJuniorAndSeniorSwimmers(){
-        ArrayList<Member> juniors = controller.getJuniorSwimmers();
-        ArrayList<Member> seniors = controller.getSeniorSwimmers();
+    private void seeCompetitiveSwimmers(){
+        ArrayList<CompetitiveSwimmer> juniors = controller.getCompetitiveSwimmers(TeamType.JUNIOR);
+        ArrayList<CompetitiveSwimmer> seniors = controller.getCompetitiveSwimmers(TeamType.SENIOR);
 
         System.out.println("\nJunior svømmere: ");
-        for(Member junior : juniors){
+        for(CompetitiveSwimmer junior : juniors){
             System.out.println(junior.getFormattedMemberId() + " | " + junior.getFirstName()
                     + " " + junior.getLastName() + " - Discipliner: " + junior.getStrokes());
         }
 
         System.out.println("\nSenior svømmere: ");
-        for(Member senior : seniors){
+        for(CompetitiveSwimmer senior : seniors){
             System.out.println(senior.getFormattedMemberId() + " | " + senior.getFirstName()
                     + " " + senior.getLastName() + " - Discipliner: " + senior.getStrokes());
         }
@@ -469,8 +487,7 @@ public class UserInterface {
                 return LocalDate.now();
             }
             try {
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                return LocalDate.parse(input, formatter);
+                return LocalDate.parse(input, TimeFormat.formatter());
             } catch (DateTimeParseException e) {
                 System.out.println("\"" + input + "\" er ikke en dato på formen dd-mm-åååå. Prøv igen.");
             }
@@ -542,8 +559,13 @@ public class UserInterface {
 
         if (competitive) {
             try {
-                controller.addCompetitiveSwimmer(firstName, lastName, birthday, active, addStrokes());
-                System.out.println("Medlem oprettet!");
+                boolean saved = controller.addCompetitiveSwimmer(firstName, lastName, birthday, active, addStrokes());
+                if(saved){
+                    System.out.println("Medlem oprettet og gemt!");
+                } else{
+                    System.out.println("Medlemmet blev oprettet, men kunne ikke gemmes.");
+                }
+
             } catch (IllegalArgumentException e) {
                 System.out.println("Medlemmet blev ikke oprettet. " + e.getMessage());
             }
@@ -551,8 +573,12 @@ public class UserInterface {
         }
 
         try {
-            controller.addMember(firstName, lastName, birthday, active);
-            System.out.println("Medlem oprettet!");
+            boolean saved = controller.addMember(firstName, lastName, birthday, active);
+            if(saved){
+                System.out.println("Medlem oprettet og gemt!");
+            } else{
+                System.out.println("Medlemmet blev oprettet, men kunne ikke gemmes.");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Medlemmet blev ikke oprettet. " + e.getMessage());
         }
@@ -631,22 +657,15 @@ public class UserInterface {
             System.out.println("Vælg enten senior- eller juniorholdet\n");
         }
 
-        if(choice == 1){
-            results = controller.getTop5Results(stroke, controller.getSeniorSwimmers());
-        }
-
-        if(choice == 2){
-            results = controller.getTop5Results(stroke, controller.getJuniorSwimmers());
-        }
+        results = controller.getTop5Results(stroke, choice == 1 ? TeamType.SENIOR : TeamType.JUNIOR);
 
         int count = 1;
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         for(TrainingResult result : results){
             System.out.print(count + ".  ");
             System.out.print(result.getSwimmer().getFirstName() + "  ");
             System.out.print(TimeFormat.format(result.getTimeInHundredths()) + "  ");
-            System.out.println(result.getDate().format(formatter));
+            System.out.println(result.getDate().format(TimeFormat.formatter()));
             count++;
         }
 

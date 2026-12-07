@@ -63,7 +63,7 @@ class FileHandlerTest {
         assertEquals("Søren", loadedMember.getFirstName());
         assertEquals("Lund", loadedMember.getLastName());
         assertEquals(birthday, loadedMember.getBirthday());
-        assertEquals("RECREATIONAL", loadedMember.getMemberType());
+        assertEquals(MemberType.RECREATIONAL, loadedMember.getMemberType());
     }
 
     @Test
@@ -121,9 +121,12 @@ class FileHandlerTest {
         // Assert
         assertEquals(1, loadedMembers.size());
 
-        Member loadedSwimmer = loadedMembers.get(0);
-        assertEquals(swimmer.getMemberId(), loadedSwimmer.getMemberId());
-        assertEquals("COMPETITIVE", loadedSwimmer.getMemberType());
+        Member loadedMember = loadedMembers.get(0);
+
+        assertEquals(swimmer.getMemberId(), loadedMember.getMemberId());
+        assertEquals(MemberType.COMPETITIVE, loadedMember.getMemberType());
+        assertInstanceOf(CompetitiveSwimmer.class, loadedMember);
+        CompetitiveSwimmer loadedSwimmer = (CompetitiveSwimmer) loadedMember;
         assertEquals(strokes, loadedSwimmer.getStrokes());
         assertEquals(1, loadedSwimmer.getSwimMeetResults().size());
         assertEquals(42, loadedSwimmer.getSwimMeetResults().get(0).getTimeInHundredths());

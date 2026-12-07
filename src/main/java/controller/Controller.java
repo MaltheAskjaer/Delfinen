@@ -20,6 +20,15 @@ public class Controller {
         this.fileHandler = new FileHandler("members.txt", "strokes.txt", "swimMeetResults.txt");
     }
 
+    // Til FileHandler så de rigtige filer ikke bliver overskrevet af tests
+    public Controller(FileHandler fileHandler) {
+        this.president = new ClubPresident();
+        this.treasurer = new ClubTreasurer();
+        this.trainer = new Trainer();
+        this.fileHandler = fileHandler;
+    }
+
+
     public int getPresidentPin(){
         return president.getPin();
     }
@@ -32,12 +41,34 @@ public class Controller {
         return trainer.getPin();
     }
 
-    public void addMember(String firstName, String lastName, LocalDate birthday, boolean active){
+    public boolean addMember(String firstName, String lastName, LocalDate birthday, boolean active) {
         president.addMember(firstName, lastName, birthday, active);
+
+        if (getSkippedLineCount() > 0) {
+            return false;
+        }
+
+        try {
+            save();
+            return true;
+        } catch (FileNotFoundException e) {
+            return false;
+        }
     }
 
-    public void addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
-        president.addCompetitiveSwimmer(firstName, lastName, birthday, active, strokes);
+    public boolean addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
+        trainer.addSwimmer(president.addCompetitiveSwimmer(firstName, lastName, birthday, active, strokes));
+
+        if (getSkippedLineCount() > 0) {
+            return false;
+        }
+
+        try {
+            save();
+            return true;
+        } catch (FileNotFoundException e) {
+            return false;
+        }
     }
 
     public ArrayList<Member> getMembers(){
@@ -69,8 +100,9 @@ public class Controller {
     public void startNewPaymentYear(){
         treasurer.startNewPaymentYear(getMembers());
     }
+
     public boolean addTrainingResult(int memberId, TrainingResult result) {
-        Member member = findMemberById(memberId);
+        Member member = searchMember(memberId);
 
         if (member == null) {
             throw new IllegalArgumentException(
@@ -84,19 +116,7 @@ public class Controller {
             );
         }
 
-        CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
-        return swimmer.addTrainingResult(result);
-    }
-
-    private Member findMemberById(int memberId) {
-
-        for (Member member : getMembers()) {
-            if (member.getMemberId() == memberId) {
-                return member;
-            }
-        }
-
-        return null;
+        return trainer.addTrainingResult((CompetitiveSwimmer) member, result);
     }
 
     public void save() throws FileNotFoundException {
@@ -108,8 +128,13 @@ public class Controller {
     ArrayList<Member> loadedMembers = fileHandler.load();
 
     for(Member member : loadedMembers){
-        getMembers().add(member);
+        president.addLoadedMember(member);
+
+        if (member instanceof CompetitiveSwimmer swimmer) {
+            trainer.addSwimmer(swimmer);
+        }
     }
+
     }
 
     // Menuen bruger tallet til at afgøre, om det er sikkert at gemme.
@@ -119,7 +144,7 @@ public class Controller {
 
 
     public void addSwimMeetResult(int memberId, SwimMeetResult result) {
-        Member member = findMemberById(memberId);
+        Member member = searchMember(memberId);
 
         if (member == null) {
             throw new IllegalArgumentException("Der findes ikke et medlem med det medlemsnummer.");
@@ -129,8 +154,7 @@ public class Controller {
             throw new IllegalArgumentException( "Medlemmet er ikke en konkurrencesvømmer.");
         }
 
-        CompetitiveSwimmer swimmer = (CompetitiveSwimmer) member;
-        swimmer.addSwimMeetResult(result);
+        trainer.addSwimMeetResult((CompetitiveSwimmer) member, result);
     }
 
     public int getTotalExpectedFees(){
@@ -141,27 +165,12 @@ public class Controller {
         return treasurer.getUnpaidMembers(getMembers());
     }
 
-    public ArrayList<Member> getJuniorSwimmers(){
-        return trainer.getJuniorSwimmers(getMembers());
+    public ArrayList<CompetitiveSwimmer> getCompetitiveSwimmers(TeamType teamType){
+        return trainer.getCompetitiveSwimmers(teamType);
     }
 
-    public ArrayList<Member> getSeniorSwimmers(){
-        return trainer.getSeniorSwimmers(getMembers());
-    }
-
-    public ArrayList<TrainingResult> getTop5Results(Stroke stroke, ArrayList<Member> swimmers){
-        ArrayList<TrainingResult> top5Results = new ArrayList<>();
-
-        for(Member swimmer : swimmers){
-            TrainingResult result = swimmer.getBestTrainingResult(stroke);
-            if(result != null){
-                top5Results.add(result);
-            }
-        }
-
-        top5Results.sort(new FastestTimeComparator());
-        int size = Math.min(5, top5Results.size());
-        return new ArrayList<>(top5Results.subList(0, size));
+    public ArrayList<TrainingResult> getTop5Results(Stroke stroke, TeamType teamType){
+        return trainer.getTop5Results(stroke, teamType);
     }
 
 }

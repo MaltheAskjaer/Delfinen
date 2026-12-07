@@ -1,0 +1,11 @@
+id;firstName;lastName;birthday;memberType;paid;paidDate
+1;Emil;Løfqvist;2000-08-01;COMPETITIVE;false;
+2;Sofie;Jensen;1998-03-14;COMPETITIVE;true;2026-01-10
+3;Mikkel;Hansen;2003-11-22;COMPETITIVE;false;
+4;Freja;Nielsen;2005-06-09;COMPETITIVE;true;2026-02-03
+5;Oliver;Pedersen;2007-01-18;COMPETITIVE;false;
+6;Alma;Sørensen;2010-04-27;COMPETITIVE;true;2026-01-22
+7;Noah;Larsen;2011-09-05;COMPETITIVE;false;
+8;Ida;Madsen;2012-02-16;COMPETITIVE;true;2026-03-11
+9;William;Kristensen;2011-07-30;COMPETITIVE;false;
+10;Clara;Andersen;2012-12-08;COMPETITIVE;true;2026-02-18

@@ -119,26 +119,15 @@ public class Member {
     }
 
     // FileHandler bruger medlemstypen til at oprette den rigtige slags medlem ved næste start.
-    public String getMemberType(){
+    public MemberType getMemberType(){
         if(active){
-            return "RECREATIONAL";
+            return MemberType.RECREATIONAL;
         }
-        return "PASSIVE";
+        return MemberType.PASSIVE;
     }
 
     // Et almindeligt medlem har ingen discipliner eller resultater. CompetitiveSwimmer har sine egne versioner af metoderne.
     // Burde vi bare gøre dem void hvis ikke de skal bruges? Eller sortere i FileHandler?
-    public ArrayList<Stroke> getStrokes(){
-        return new ArrayList<>();
-    }
-
-    public TrainingResult getBestTrainingResult(Stroke stroke){
-        return null;
-    }
-
-    public ArrayList<SwimMeetResult> getSwimMeetResults(){
-        return new ArrayList<>();
-    }
 
     public String getFirstName()
     {

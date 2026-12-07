@@ -54,25 +54,27 @@ public class FileHandler {
                     + member.getMemberType() + ";" + member.hasPaid() + ";" + paidDate);
 
             // Hver disciplin får en række. Har svømmeren endnu ingen træningstid, er tid og dato tomme.
-            for (Stroke stroke : member.getStrokes()) {
-                TrainingResult result = member.getBestTrainingResult(stroke);
-                String line = member.getMemberId() + ";" + stroke.name();
+            if (member instanceof CompetitiveSwimmer swimmer){
+                for (Stroke stroke : swimmer.getStrokes()) {
+                    TrainingResult result = swimmer.getBestTrainingResult(stroke);
+                    String line = member.getMemberId() + ";" + stroke.name();
 
-                if(result != null){
-                    strokes.println(line + ";" + result.getTimeInHundredths() + ";" + result.getDate());
-                } else {
-                    strokes.println(line + ";;");
+                    if(result != null){
+                        strokes.println(line + ";" + result.getTimeInHundredths() + ";" + result.getDate());
+                    } else {
+                        strokes.println(line + ";;");
+                    }
                 }
+
+                // Hvert stævneresultat får sin egen række, også når flere resultater er i samme disciplin.
+                for(SwimMeetResult result : swimmer.getSwimMeetResults()){
+                    SwimMeet meet = result.getSwimMeet();
+                    String line = member.getMemberId() + ";" + meet.getName() + ";"
+                            + meet.getDate() + ";" + result.getStroke().name() + ";"
+                            + result.getPlacement() + ";" + result.getTimeInHundredths();
+
+                    swimMeet.println(line);
             }
-
-            // Hvert stævneresultat får sin egen række, også når flere resultater er i samme disciplin.
-            for(SwimMeetResult result : member.getSwimMeetResults()){
-                SwimMeet meet = result.getSwimMeet();
-                String line = member.getMemberId() + ";" + meet.getName() + ";"
-                        + meet.getDate() + ";" + result.getStroke().name() + ";"
-                        + result.getPlacement() + ";" + result.getTimeInHundredths();
-
-                swimMeet.println(line);
             }
         }
 

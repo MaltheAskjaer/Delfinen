@@ -31,22 +31,15 @@ public class CompetitiveSwimmer extends Member {
     }
 
     // FileHandler får svømmerens discipliner via denne version af getStrokes().
-    @Override
     public ArrayList<Stroke> getStrokes() {
         return strokes;
     }
 
-    public void addStroke(Stroke stroke){
-        strokes.add(stroke);
-    }
-
     // Typen fortæller FileHandler, at medlemmet skal genskabes som konkurrencesvømmer.
-    @Override
-    public String getMemberType(){
-        return "COMPETITIVE";
+    public MemberType getMemberType(){
+        return MemberType.COMPETITIVE;
     }
 
-    @Override
     public String toString(){
         String result = super.toString();
         if (isJunior())
@@ -105,7 +98,6 @@ public class CompetitiveSwimmer extends Member {
         return true;
     }
 
-    @Override
     public TrainingResult getBestTrainingResult(Stroke stroke) {
         for (TrainingResult result : bestTrainingResults) {
             if (result.getStroke() == stroke) {
@@ -127,7 +119,6 @@ public class CompetitiveSwimmer extends Member {
         swimMeetResults.add(result);
     }
 
-    @Override
     public ArrayList<SwimMeetResult> getSwimMeetResults() {
         return swimMeetResults;
     }

@@ -1,0 +1,11 @@
+memberId;swimMeetName;date;stroke;placement;timeInHundreths
+1;København Open;2026-10-04;FRONTCRAWL;3;6182
+2;København Open;2026-10-04;FRONTCRAWL;1;6014
+3;Sjællandsmesterskabet;2026-10-18;BACKSTROKE;4;7021
+4;Sjællandsmesterskabet;2026-10-18;BUTTERFLY;2;7018
+5;Delfinen Cup;2026-11-01;BREASTSTROKE;5;7642
+6;Delfinen Cup;2026-11-01;FRONTCRAWL;2;7306
+7;Hillerød Swim Meet;2026-11-08;BACKSTROKE;3;7904
+8;Hillerød Swim Meet;2026-11-08;BREASTSTROKE;1;8798
+9;Roskilde Sprint;2026-11-15;BUTTERFLY;4;8163
+10;Roskilde Sprint;2026-11-15;FRONTCRAWL;2;7381
