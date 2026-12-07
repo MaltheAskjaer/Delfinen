@@ -118,7 +118,7 @@ public class UserInterface {
             if(member != null) {
                 System.out.println("\nÅrskontingent: ");
 
-                System.out.println(member.getFirstName() + " " + member.getLastName() + " - " + controller.getMembershipFeeAmount(member) + " kr.");
+                System.out.println(member.getFormattedMemberId() + " | " + member.getFirstName() + " " + member.getLastName() + " - " + controller.getMembershipFeeAmount(member) + " kr.");
                 if(member.hasPaid()){
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
                     System.out.println("Betalt d. " + member.getPaidDate().format(formatter));
