@@ -26,9 +26,9 @@ public class ClubPresident {
         members.add(member);
 
     }
+
     public ArrayList<Member> getMembers()
     {
-        ArrayList<Member> memberList = members;
-        return memberList;
+        return new ArrayList<>(members);
     }
 }
