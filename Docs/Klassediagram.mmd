@@ -1,0 +1,164 @@
+classDiagram
+    direction TB
+
+    class Main {
+        +main(String[] args) void
+    }
+
+    class UserInterface {
+        -scanner: Scanner
+        -controller: Controller
+        +start() void
+    }
+
+    class Controller {
+        -president: ClubPresident
+        -treasurer: ClubTreasurer
+        -trainer: Trainer
+        -fileHandler: FileHandler
+        +addMember(...) void
+        +addCompetitiveSwimmer(...) void
+        +addTrainingResult(int, TrainingResult) boolean
+        +addSwimMeetResult(int, SwimMeetResult) void
+        +load() void
+        +save() void
+    }
+
+    class ClubPresident {
+        -members: ArrayList~Member~
+        +addMember(...) void
+        +addCompetitiveSwimmer(...) CompetitiveSwimmer
+        +getMembers() ArrayList~Member~
+    }
+
+    class ClubTreasurer {
+        -pinCode: int
+        +recordPayment(Member, boolean) void
+        +getFeeAmount(Member) int
+        +getUnpaidMembers(...) ArrayList~Member~
+        +startNewPaymentYear(...) void
+    }
+
+    class Trainer {
+        -juniorSwimmers: SwimTeam
+        -seniorSwimmers: SwimTeam
+        +addSwimmer(CompetitiveSwimmer) void
+        +addTrainingResult(...) boolean
+        +addSwimMeetResult(...) void
+        +getTop5Results(...) ArrayList~TrainingResult~
+    }
+
+    class Member {
+        -memberId: int
+        -firstName: String
+        -lastName: String
+        -birthday: LocalDate
+        -active: boolean
+        -membershipfee: MembershipFee
+        +isJunior() boolean
+        +getMemberType() MemberType
+        +hasPaid() boolean
+        +setPaid(boolean) void
+    }
+
+    class CompetitiveSwimmer {
+        -strokes: ArrayList~Stroke~
+        -swimMeetResults: ArrayList~SwimMeetResult~
+        -bestTrainingResults: ArrayList~TrainingResult~
+        +addTrainingResult(TrainingResult) boolean
+        +addSwimMeetResult(SwimMeetResult) void
+        +getBestTrainingResult(Stroke) TrainingResult
+    }
+
+    class MembershipFee {
+        -amount: int
+        -paid: boolean
+        -paidDate: LocalDate
+        +getAmount() int
+        +setPaid(boolean) void
+        +setNewAmount(int, boolean) void
+    }
+
+    class SwimTeam {
+        -swimmers: ArrayList~CompetitiveSwimmer~
+        +addSwimmer(CompetitiveSwimmer) void
+        +getTop5Results(Stroke) ArrayList~TrainingResult~
+    }
+
+    class TrainingResult {
+        -timeInHundredths: int
+        -date: LocalDate
+        -stroke: Stroke
+        -swimmer: CompetitiveSwimmer
+        +getTimeInHundredths() int
+    }
+
+    class SwimMeetResult {
+        -swimMeet: SwimMeet
+        -stroke: Stroke
+        -placement: int
+        -timeInHundredths: int
+    }
+
+    class SwimMeet {
+        -name: String
+        -date: LocalDate
+    }
+
+    class FileHandler {
+        -memberFile: String
+        -strokeFile: String
+        -meetFile: String
+        -skippedLineCount: int
+        +save(ArrayList~Member~) void
+        +load() ArrayList~Member~
+    }
+
+    class FastestTimeComparator {
+        +compare(TrainingResult, TrainingResult) int
+    }
+
+    class TimeFormat {
+        +format(int) String$
+        +parse(String) int$
+        +formatter() DateTimeFormatter$
+    }
+
+    class MemberType {
+        <<enumeration>>
+        PASSIVE
+        RECREATIONAL
+        COMPETITIVE
+    }
+
+    class TeamType {
+        <<enumeration>>
+        JUNIOR
+        SENIOR
+    }
+
+    class Stroke {
+        <<enumeration>>
+        BUTTERFLY
+        FRONTCRAWL
+        BACKSTROKE
+        BREASTSTROKE
+    }
+
+    Main --> UserInterface : opretter
+    UserInterface --> Controller : opretter
+    Controller *-- ClubPresident
+    Controller *-- ClubTreasurer
+    Controller *-- Trainer
+    Controller *-- FileHandler
+
+    ClubPresident "1" o-- "0..*" Member : administrerer
+    Member *-- MembershipFee
+    CompetitiveSwimmer --|> Member
+    CompetitiveSwimmer "1" --> "1..4" Stroke : svømmer
+    CompetitiveSwimmer "1" *-- "0..1" TrainingResult : har
+    CompetitiveSwimmer "1" *-- "0..*" SwimMeetResult : har
+    SwimMeetResult *-- SwimMeet
+
+    Trainer *-- "2" SwimTeam : administrerer
+    SwimTeam "1" o-- "0..*" CompetitiveSwimmer : har

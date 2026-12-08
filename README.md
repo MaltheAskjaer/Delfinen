@@ -38,5 +38,5 @@ Eksamensprojekt
 ## Dokumentation
 
 - [Domænemodel](docs/DomainModel.mmd)
+- [Designklassediagram](docs/Klassediagram.mmd)
 - [User stories](docs/user-stories.md)
-- [Designklassediagram](docs/...)
