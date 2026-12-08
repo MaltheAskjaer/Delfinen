@@ -55,7 +55,6 @@ public class Trainer {
     }
 
     public boolean addTrainingResult(CompetitiveSwimmer swimmer, TrainingResult result) {
-
         return swimmer.addTrainingResult(result);
     }
 

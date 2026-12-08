@@ -148,7 +148,14 @@ public class UserInterface {
                 System.out.println("Betaling er allerede registreret for dette medlem.");
             }else{
                 controller.recordPayment(member);
+                boolean saved = controller.saveMembers();
+
                 System.out.println("Betaling registreret d. " + LocalDate.now().format(TimeFormat.formatter()));
+                if(saved){
+                    System.out.println("Ændringen er gemt!");
+                } else{
+                    System.out.println("Ændringen kunne ikke gemmes.");
+                }
             }
         } else{
             System.out.println("Medlem blev ikke fundet");
@@ -174,7 +181,15 @@ public class UserInterface {
             if(choice == 1){
                 try{
                     controller.startNewPaymentYear();
+                    boolean saved = controller.saveMembers();
+
                     System.out.println("Nyt betalingsår startet. Alle kontingenter er blevet nulstillet og genberegnet");
+                    if(saved){
+                        System.out.println("Ændringen er gemt!");
+                    } else{
+                        System.out.println("Ændringen kunne ikke gemmes.");
+                    }
+
                 } catch(IllegalArgumentException e){
                     System.out.println(e.getMessage());
                 }
@@ -251,6 +266,12 @@ public class UserInterface {
 
             if (becameBest) {
                 System.out.println("Den bedste tid er registreret.");
+                boolean saved = controller.saveMembers();
+                if(saved){
+                    System.out.println("Den bedste tid er registreret og gemt!");
+                } else{
+                    System.out.println("Den bedste tid er registreret, men kunne ikke gemmes.");
+                }
             } else {
                 System.out.println( "Tiden var ikke hurtigere end den nuværende bedste tid.");
             }
@@ -273,7 +294,13 @@ public class UserInterface {
             SwimMeetResult result = new SwimMeetResult(swimMeet,stroke,placement,time);
 
             controller.addSwimMeetResult(memberId, result);
-            System.out.println("Stævneresultatet er registreret.");
+            boolean saved = controller.saveMembers();
+            if(saved){
+                System.out.println("Stævneresultatet er registreret og gemt!");
+            } else{
+                System.out.println("Stævneresultatet er registreret, men kunne ikke gemmes.");
+            }
+
         } catch (IllegalArgumentException e) {
             System.out.println("Registreringen blev afvist. " + e.getMessage());
         }
@@ -559,7 +586,8 @@ public class UserInterface {
 
         if (competitive) {
             try {
-                boolean saved = controller.addCompetitiveSwimmer(firstName, lastName, birthday, active, addStrokes());
+                controller.addCompetitiveSwimmer(firstName, lastName, birthday, active, readStrokes());
+                boolean saved = controller.saveMembers();
                 if(saved){
                     System.out.println("Medlem oprettet og gemt!");
                 } else{
@@ -573,7 +601,8 @@ public class UserInterface {
         }
 
         try {
-            boolean saved = controller.addMember(firstName, lastName, birthday, active);
+            controller.addMember(firstName, lastName, birthday, active);
+            boolean saved = controller.saveMembers();
             if(saved){
                 System.out.println("Medlem oprettet og gemt!");
             } else{
@@ -584,7 +613,7 @@ public class UserInterface {
         }
     }
 
-    public ArrayList<Stroke> addStrokes() {
+    public ArrayList<Stroke> readStrokes() {
         System.out.println("Tilføj mindst en af følgende discipliner:\n");
         ArrayList<Stroke> allStrokes = new ArrayList<>(List.of(Stroke.BUTTERFLY, Stroke.FRONTCRAWL, Stroke.BACKSTROKE, Stroke.BREASTSTROKE));
         ArrayList<Stroke> selectedStrokes = new ArrayList<>();

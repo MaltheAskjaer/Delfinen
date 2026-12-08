@@ -41,34 +41,12 @@ public class Controller {
         return trainer.getPin();
     }
 
-    public boolean addMember(String firstName, String lastName, LocalDate birthday, boolean active) {
+    public void addMember(String firstName, String lastName, LocalDate birthday, boolean active) {
         president.addMember(firstName, lastName, birthday, active);
-
-        if (getSkippedLineCount() > 0) {
-            return false;
-        }
-
-        try {
-            save();
-            return true;
-        } catch (FileNotFoundException e) {
-            return false;
-        }
     }
 
-    public boolean addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
+    public void addCompetitiveSwimmer(String firstName, String lastName, LocalDate birthday, boolean active, ArrayList<Stroke> strokes){
         trainer.addSwimmer(president.addCompetitiveSwimmer(firstName, lastName, birthday, active, strokes));
-
-        if (getSkippedLineCount() > 0) {
-            return false;
-        }
-
-        try {
-            save();
-            return true;
-        } catch (FileNotFoundException e) {
-            return false;
-        }
     }
 
     public ArrayList<Member> getMembers(){
@@ -121,6 +99,19 @@ public class Controller {
 
     public void save() throws FileNotFoundException {
         fileHandler.save(getMembers());
+    }
+
+    public boolean saveMembers(){
+        if (getSkippedLineCount() > 0) {
+            return false;
+        }
+
+        try {
+            save();
+            return true;
+        } catch (FileNotFoundException e) {
+            return false;
+        }
     }
 
     // Ved opstart lægger vi de indlæste medlemmer i klubbens liste, så de kan findes i menuen.
